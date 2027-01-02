@@ -1,14 +1,15 @@
 // VICIO Cast on the TV: the receiving end (see protocol.ts).
 //
 // Runs only in the VICIO TV app on the local library (the page comes from the
-// PC, which hosts the hub). It keeps one WebSocket to the hub, shows the pairing
+// PC, which hosts the hub), and in the Windows app, whose own server has a hub
+// just for what an assistant on that PC asks (remote-api.mjs). It keeps one WebSocket to the hub, shows the pairing
 // code a phone asks for, and hands sessions to the player that is on screen
 // (useCastReceiver, mounted by LocalVideoPlayer): a `prepare` opens the title's
 // page at the phone's position, then the player is driven by the phone's
 // commands and reports its state back.
 import { CastClock } from "@/lib/cast/clock"
 import type { CastCommand, CastMedia, CastMode } from "@/lib/cast/protocol"
-import { isTV } from "@/lib/tv"
+import { isPcApp, isTV } from "@/lib/tv"
 import { tvRemote } from "@/lib/remote/tv-remote"
 
 const DEVICE_ID_KEY = "vicio-cast-device"
@@ -61,7 +62,8 @@ class CastReceiver {
 
   begin() {
     if (this.started || typeof window === "undefined") return
-    if (!isTV() || !/^https?:$/.test(location.protocol) || window.VicioTV?.source?.() !== "pc") return
+    const isReceiver = isPcApp() || (isTV() && window.VicioTV?.source?.() === "pc")
+    if (!isReceiver || !/^https?:$/.test(location.protocol)) return
     this.started = true
     this.connect()
   }
@@ -86,13 +88,13 @@ class CastReceiver {
     this.ws = ws
     ws.onopen = () => {
       this.retry = 0
-      const name = window.VicioTV?.deviceName?.() || "TV"
+      const name = isPcApp() ? "VICIO PC" : `VICIO TV — ${window.VicioTV?.deviceName?.() || "TV"}`
       this.send({
         type: "hello",
         role: "tv",
         deviceId: this.deviceId(),
-        name: `VICIO TV — ${name}`,
-        caps: { audioOnPhone: true },
+        name,
+        caps: { audioOnPhone: !isPcApp() },
         session: this.session?.id,
       })
       this.clock.reset()

@@ -213,6 +213,26 @@ Only titles that actually exist in the folder are shown — the catalog is not p
 
 ---
 
+## The Windows app
+
+`windows/` is VICIO as a program of its own, for the PC that has the library. The pages are the same as in the browser; the films are played by [mpv](https://mpv.io), in a window under the page, which goes see-through over it:
+
+- The original file, read straight from the disk and decoded by the graphics card: HEVC 10-bit, E-AC-3, DTS… without converting anything.
+- Each picture is shown in step with the screen's refresh.
+- Its own server (`scripts/pc-server.mjs`), which starts and ends with it and answers only to it. It shares the resume points and choices with the browser and the TV; if the TV's server is running, that one keeps them for both.
+- An assistant on the same PC can drive it as it does the TV (play this, pause, go to that minute, change the audio): `/api/remote/*` on its server, `127.0.0.1:4331`, with the same token (`scripts/remote-api.mjs`).
+
+To build it you need Node.js, [Rust](https://rustup.rs) and, on Windows 10, [7-Zip](https://www.7-zip.org) the first time:
+
+```bash
+cd windows
+pnpm dlx @tauri-apps/cli@2 build
+```
+
+The installer is left in `windows/target/release/bundle/nsis/`. To run, it needs Node.js and FFmpeg, as the rest does, and this folder where it was when it was built (or `VICIO_HOME`): that is where its `.env` and its data are. `vicio.exe /watch/…` opens it on that page.
+
+---
+
 ## Your library from anywhere (Tailscale)
 
 The website shows the TMDB catalog to everyone. In a browser linked to your PC it opens your own library instead, whenever the PC is on and its movies disk is connected; when it isn't, the website carries on as usual.
@@ -252,6 +272,7 @@ src/
 └── styles/        Global styles and animations
 scripts/
 └── local-media-server.mjs   Dev-only local library scanner and media API (excluded from production)
+windows/           The Windows app (Tauri and mpv)
 public/            Static assets
 ```
 

@@ -12,6 +12,7 @@ import { toMovie, type LibraryUnavailable, type TMDbState } from "@/lib/use-tmdb
 import { catalogReuse } from "@/lib/catalog-reuse"
 import { useI18n } from "@/i18n/I18nProvider"
 import { startProgressSync } from "@/lib/progress-sync"
+import { isPcApp } from "@/lib/tv"
 import type { Lang } from "@/i18n/translations"
 
 const VIDEO_API_PREFIX = "/api/local-video/"
@@ -502,7 +503,11 @@ export function useLocalCatalog(): TMDbState {
       const fresh = (cache: CatalogCache) => Date.now() - cache.savedAt < CATALOG_CACHE_MAX_AGE
       // Any title still without its match is tried again: only those are asked for (below).
       const upToDate = (cache: CatalogCache) => cache.library === libraryText && fresh(cache) && unmatched(cache) === 0
-      if (cached && upToDate(cached)) return
+      if (cached && upToDate(cached)) {
+        // Whoever looks for a title by its name on this PC reads the shared one: that there is one.
+        if (!shared && isPcApp() && !(await readSharedCatalog(lang))) shareCatalog(cached)
+        return
+      }
       // This device's copy is behind: perhaps another one has already done the work.
       if (cached && !shared) {
         shared = await readSharedCatalog(lang)

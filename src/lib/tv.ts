@@ -66,9 +66,14 @@ export function reportVicioProgress(done: number) {
   window.__vicioProgress = done
 }
 
-/** VICIO's own apps (TV and phone), not VICIO WEB in a browser. */
+/** The Windows app (windows/): the same pages as the browser's, with its own player under them. */
+export function isPcApp(): boolean {
+  return typeof window !== "undefined" && Boolean(window.VicioPC)
+}
+
+/** VICIO's own apps (TV, phone and PC), not VICIO WEB in a browser. */
 export function isVicioApp(): boolean {
-  return typeof document !== "undefined" && (isTV() || /VicioTV|VicioMobile/.test(navigator.userAgent))
+  return typeof document !== "undefined" && (isTV() || isPcApp() || /VicioTV|VicioMobile/.test(navigator.userAgent))
 }
 
 export function isTV(): boolean {

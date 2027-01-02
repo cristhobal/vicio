@@ -17,11 +17,10 @@
 // its size (4 bytes; 0 = couldn't get it) and the image. Big-endian.
 import { mkdirSync } from "node:fs"
 import { readFile, rename, writeFile } from "node:fs/promises"
-import { dirname, join } from "node:path"
-import { fileURLToPath } from "node:url"
+import { dirname, join, resolve } from "node:path"
 
 const TMDB_IMAGES = "https://image.tmdb.org/t/p"
-const dataDir = join(fileURLToPath(new URL("..", import.meta.url)), ".vicio-data")
+const dataDir = resolve(process.cwd(), ".vicio-data")
 const storeDir = join(dataDir, "artwork")
 const LAST_LIST = join(dataDir, "artwork-last.json")
 /** Only TMDB's own names: this is what reaches the disk and the network. */

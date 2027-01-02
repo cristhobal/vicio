@@ -155,6 +155,26 @@ Los endpoints de reproducción local necesitan acceso a la máquina anfitriona y
 
 ---
 
+## La aplicación de Windows
+
+`windows/` es VICIO como programa propio, para el PC que tiene la biblioteca. Las páginas son las mismas que en el navegador; las películas las reproduce [mpv](https://mpv.io), en una ventana debajo de la página, que se vuelve transparente encima:
+
+- El archivo original, leído directamente del disco y descodificado por la tarjeta gráfica: HEVC de 10 bits, E-AC-3, DTS… sin convertir nada.
+- Cada imagen sale al compás de la pantalla.
+- Su propio servidor (`scripts/pc-server.mjs`), que empieza y termina con ella y solo le responde a ella. Comparte con el navegador y la TV por dónde vas y lo que eliges; si el servidor de la TV está encendido, lo guarda él por los dos.
+- Un asistente en el mismo PC puede manejarla como maneja la TV (pon esto, pausa, ve a tal minuto, cambia el audio): `/api/remote/*` en su servidor, `127.0.0.1:4331`, con la misma clave (`scripts/remote-api.mjs`).
+
+Para compilarla hacen falta Node.js, [Rust](https://rustup.rs) y, en Windows 10, [7-Zip](https://www.7-zip.org) la primera vez:
+
+```bash
+cd windows
+pnpm dlx @tauri-apps/cli@2 build
+```
+
+El instalador queda en `windows/target/release/bundle/nsis/`. Para funcionar necesita Node.js y FFmpeg, como el resto, y esta carpeta donde estaba al compilarla (o `VICIO_HOME`): ahí están su `.env` y sus datos. `vicio.exe /watch/…` la abre en esa página.
+
+---
+
 ## Tu biblioteca desde donde sea (Tailscale)
 
 La web muestra el catálogo de TMDB a todo el mundo. En un navegador vinculado a tu PC abre tu propia biblioteca siempre que el PC esté encendido y con el disco de las películas conectado; si no, la web sigue funcionando igual.

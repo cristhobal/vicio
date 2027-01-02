@@ -2348,6 +2348,19 @@ export default function LocalVideoPlayer({
     pseudoWasOnRef.current = pseudoFullscreen
   }, [pseudoFullscreen, fullscreenTarget])
 
+  // The Windows app: its window goes full screen with the player. It stays so from one
+  // episode to the next (another player, same host), and not once the page is left.
+  useEffect(() => {
+    if (!nativeMode || !window.VicioPC) return
+    window.VicioPC.nativeSetFullscreen?.(pseudoFullscreen)
+    if (!pseudoFullscreen) return
+    return () => {
+      setTimeout(() => {
+        if (!document.querySelector("[data-pseudo-fullscreen]")) window.VicioPC?.nativeSetFullscreen?.(false)
+      })
+    }
+  }, [nativeMode, pseudoFullscreen])
+
   const toggleFullscreen = useCallback(() => {
     const container = fullscreenTarget() as FullscreenCapable | null
     if (!container) return
@@ -2790,6 +2803,8 @@ export default function LocalVideoPlayer({
           handleSubtitleChange(selectedSubtitleRef.current === null ? String(lastSubtitleRef.current ?? options[0].index) : OFF_VALUE)
         },
         i: () => {
+          // Its <video> has no picture of its own.
+          if (nativeMode) return
           if (document.pictureInPictureElement) void document.exitPictureInPicture().catch(() => {})
           else void video?.requestPictureInPicture?.().catch(() => {})
         },
@@ -2878,7 +2893,7 @@ export default function LocalVideoPlayer({
     }
     window.addEventListener("keydown", onKey, true)
     return () => window.removeEventListener("keydown", onKey, true)
-  }, [registerActivity, skip, togglePlay, showPauseCard, seekTo])
+  }, [registerActivity, skip, togglePlay, showPauseCard, seekTo, nativeMode])
   const compact = playerSize.width > 0 &&
     (playerSize.width < COMPACT_MAX_WIDTH || playerSize.height < COMPACT_MAX_HEIGHT)
   const narrow = compact && playerSize.width < NARROW_MAX_WIDTH
