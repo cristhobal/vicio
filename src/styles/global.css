@@ -49,7 +49,8 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+/* `always-dark`: what stays dark under the light theme too — a film and the controls on it. */
+:root, .always-dark {
     /* shadcn preset bcivW9ia (radix, zinc): its dark theme, as generated. */
     --background: oklch(0.141 0.005 285.823);
     --foreground: oklch(0.985 0 0);
@@ -89,6 +90,7 @@
     /* ─── The app paints with Tailwind's black / neutral classes: in the
        shadcn preset bcivW9ia (zinc) they are the theme's zinc, and black is
        the theme's background (zinc-950). ─── */
+    --color-white: #fff;
     --color-black: oklch(0.141 0.005 285.823);
     --color-neutral-50: oklch(0.985 0 0);
     --color-neutral-100: oklch(0.967 0.001 286.375);
@@ -168,6 +170,10 @@
     --color-neutral-800: oklch(0.87 0 0);
     --color-neutral-900: oklch(0.95 0 0);
     --color-neutral-950: oklch(0.98 0 0);
+}
+
+.always-dark {
+    color: var(--foreground);
 }
 
 /* ─── Base ───────────────────────────────────────────────────── */
@@ -1313,7 +1319,8 @@ html[data-tv] .text-\[11px\] { font-size: 13px; }
   transition: transform 320ms var(--ease-tv, ease);
 }
 .tv-rail-panel {
-  background: linear-gradient(90deg, #0c0c0e 0%, #0c0c0e 70%, rgb(12 12 14 / 0.94) 100%);
+  /* Solid: the titles behind showed through its edge. */
+  background: #0c0c0e;
   box-shadow: 1px 0 0 rgb(255 255 255 / 0.06), 3rem 0 5rem rgb(0 0 0 / 0.6);
   transform: translateX(calc(-1 * var(--tv-rail-tucked)));
   opacity: 0;

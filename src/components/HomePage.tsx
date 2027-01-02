@@ -941,8 +941,11 @@ export default function HomePage() {
             movie={selectedMovie}
             episodes={episodeList}
             seriesId={selectedSeries?.id}
+            related={relatedMovies}
             onBack={() => goHome()}
             onPlayMovie={handlePlay}
+            onMovieClick={handleMovieClick}
+            onActorClick={handleActorClick}
           />
         </Suspense>
       </PageTransition>
@@ -1092,7 +1095,6 @@ export default function HomePage() {
         <Header
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onOpenSearch={openSearchScreen}
           onNavigate={handleNavigate}
           currentPage={currentPage}
           hasSeries={series.length > 0}

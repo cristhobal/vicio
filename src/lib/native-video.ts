@@ -1,4 +1,5 @@
-// Native playback in the VICIO TV app (android/, NativePlayer.kt).
+// Native playback in the VICIO TV app (android/, NativePlayer.kt) and the Windows one
+// (windows/, player.rs), which has the same methods: below, what is said of the TV box.
 //
 // On a TV box, the WebView's <video> is the weak link: it can't decode the AC-3 /
 // E-AC-3 / DTS / TrueHD audio most of the library carries, so the web player had to
@@ -18,11 +19,11 @@
 // (decidePlayback): the codec, its size, frame rate and bit depth against the box's
 // hardware decoders. A video it can't decode in hardware (AV1 on an RK3528) is
 // converted by the server instead (the existing remux pipeline).
-import { isTV } from "@/lib/tv"
+import { isPcApp, isTV } from "@/lib/tv"
 import { playerLog } from "@/lib/player-log"
 import { dispatchNativeSubtitles, resetNativeSubtitles } from "@/lib/native-subtitles"
 
-interface NativeHost {
+export interface NativeHost {
   source?: () => string
   nativeCapabilities?: () => string
   nativeLoad?: (
@@ -42,6 +43,10 @@ interface NativeHost {
   nativeSelectAudio?: (index: number) => void
   nativeSetRect?: (x: number, y: number, width: number, height: number, viewportWidth: number) => void
   nativeStop?: () => void
+  /** PC only: the window takes the whole screen. */
+  nativeSetFullscreen?: (on: boolean) => void
+  /** PC only: what is seen behind the see-through page, where there is no film. */
+  nativeSetBackground?: (red: number, green: number, blue: number) => void
   nativePrewarm?: (url: string) => void
 }
 
@@ -119,18 +124,20 @@ declare global {
   interface Window {
     /** Called by the app with the native player's events. */
     __vicioNative?: (event: NativeEvent) => void
+    /** The Windows app (windows/src/bridge.js). */
+    VicioPC?: NativeHost
   }
 }
 
 function host(): NativeHost | null {
-  const candidate = (window as unknown as { VicioTV?: NativeHost }).VicioTV
+  const candidate = window.VicioPC ?? (window as unknown as { VicioTV?: NativeHost }).VicioTV
   return candidate?.nativeLoad ? candidate : null
 }
 
 let capsCache: DeviceCaps | null | undefined
 
 /**
- * The box's decoders, or null when there is no native player: not the TV app, an
+ * The box's decoders, or null when there is no native player: a browser, an
  * app without it, the bundled (TMDB) UI, or switched off with localStorage
  * `vicio:native-player` = "0" (to compare against the web player).
  */
@@ -139,7 +146,7 @@ export function nativeCaps(): DeviceCaps | null {
   capsCache = null
   try {
     const bridge = host()
-    if (!isTV() || !bridge?.nativeCapabilities || bridge.source?.() !== "pc") return capsCache
+    if (!(isTV() || isPcApp()) || !bridge?.nativeCapabilities || bridge.source?.() !== "pc") return capsCache
     if (window.localStorage.getItem("vicio:native-player") === "0") return capsCache
     capsCache = JSON.parse(bridge.nativeCapabilities()) as DeviceCaps
   } catch {
@@ -252,6 +259,27 @@ export interface NativeVideo {
 }
 
 const HTML_CLASS = "vicio-native-video"
+
+/** The color the page has around the player when it isn't see-through, as red, green and blue. */
+function colorAround(video: HTMLVideoElement): [number, number, number] | null {
+  const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true })
+  let element = video.closest("[data-fullscreen-host]")?.parentElement
+  while (context && element && element !== document.body) {
+    // Asked of a copy without the player inside: see-through isn't for it, nor is it
+    // halfway through a change of theme.
+    const copy = element.cloneNode(false) as HTMLElement
+    copy.style.cssText = "position:fixed;min-height:0;height:0;visibility:hidden"
+    element.after(copy)
+    context.clearRect(0, 0, 1, 1)
+    context.fillStyle = getComputedStyle(copy).backgroundColor
+    context.fillRect(0, 0, 1, 1)
+    copy.remove()
+    const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data
+    if (alpha === 255) return [red, green, blue]
+    element = element.parentElement
+  }
+  return null
+}
 
 /** Makes `video` a stand-in for the native player until detach(). */
 export function attachNativeVideo(video: HTMLVideoElement): NativeVideo | null {
@@ -516,7 +544,21 @@ export function attachNativeVideo(video: HTMLVideoElement): NativeVideo | null {
 
   // The page goes see-through over the video (global.css, html.vicio-native-video).
   video.setAttribute("data-native-video", "")
-  document.documentElement.classList.add(HTML_CLASS)
+  // The PC's window is then seen around it: it takes the color the page had, which
+  // changes with the theme.
+  const root = document.documentElement
+  let theme = ""
+  const showColor = () => {
+    const now = root.classList.contains("dark") ? "dark" : "light"
+    if (!bridge.nativeSetBackground || now === theme) return
+    theme = now
+    const color = colorAround(video)
+    if (color) bridge.nativeSetBackground(...color)
+  }
+  showColor()
+  const themeObserver = new MutationObserver(showColor)
+  themeObserver.observe(root, { attributeFilter: ["class"] })
+  root.classList.add(HTML_CLASS)
 
   return {
     load(url, startSeconds, audioIndex, subtitle, play) {
@@ -561,6 +603,7 @@ export function attachNativeVideo(video: HTMLVideoElement): NativeVideo | null {
       bridge.nativeStop?.()
       if (window.__vicioNative) delete window.__vicioNative
       resizeObserver.disconnect()
+      themeObserver.disconnect()
       window.removeEventListener("scroll", scheduleRect, true)
       window.removeEventListener("resize", scheduleRect)
       if (rectFrame) cancelAnimationFrame(rectFrame)

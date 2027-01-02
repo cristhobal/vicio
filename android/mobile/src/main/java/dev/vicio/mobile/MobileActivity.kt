@@ -2,9 +2,12 @@ package dev.vicio.mobile
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -42,6 +45,9 @@ class MobileActivity : ComponentActivity() {
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
     private var server: String? = null
+    private var searching = false
+    /** The title the app was opened on from the launcher, until there is a server to load it from. */
+    private var launchPath: String? = null
     /** This screen's channel for cast updates; a newer screen replaces it (see onDestroy). */
     private val castListener: (JSONObject) -> Unit = { detail ->
         runOnUiThread {
@@ -54,21 +60,17 @@ class MobileActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Cast.init(this)
-        root = FrameLayout(this).apply { setBackgroundColor(BACKGROUND) }
+        root = FrameLayout(this)
         setContentView(root)
         setUpWebView()
         message = TextView(this).apply {
-            setTextColor(Color.WHITE)
             textSize = 16f
             gravity = Gravity.CENTER
             setPadding(64, 0, 64, 0)
             setOnClickListener { findServer() }
         }
-        splash = FrameLayout(this).apply { setBackgroundColor(BACKGROUND) }
-        splashV = android.widget.ImageView(this).apply {
-            setImageResource(R.drawable.vicio_isotype)
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-        }
+        splash = FrameLayout(this)
+        splashV = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER }
         splash.addView(splashV, FrameLayout.LayoutParams(0, 0, Gravity.CENTER))
         root.addView(splash, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         // The opening's V is 40.8u wide, u = min(1vh, 0.95vw) of the page's area.
@@ -84,6 +86,7 @@ class MobileActivity : ComponentActivity() {
         }
         message.setBackgroundColor(Color.TRANSPARENT)
         root.addView(message, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply { bottomMargin = 160 })
+        paint()
         Cast.listener = castListener
         onBackPressedDispatcher.addCallback(this) {
             when {
@@ -98,7 +101,49 @@ class MobileActivity : ComponentActivity() {
                 else -> finish()
             }
         }
+        if (savedInstanceState == null) launchPath = launchPathOf(intent)
         findServer()
+    }
+
+    /** The system went light or dark. The activity isn't made again for it: a film may be on. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        theme.applyStyle(R.style.Theme_Vicio, true)
+        super.onConfigurationChanged(newConfig)
+        paint()
+    }
+
+    /** What is around the page, in the system's theme (values, values-night). */
+    private fun paint() {
+        val background = getColor(R.color.vicio_background)
+        for (view in listOf(root, webView, splash)) view.setBackgroundColor(background)
+        window.setBackgroundDrawable(ColorDrawable(background))
+        message.setTextColor(getColor(R.color.vicio_ink))
+        splashV.setImageResource(R.drawable.vicio_isotype)
+        val light = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
+    }
+
+    /** Brought back by the launcher on another title: the running page goes there. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val path = launchPathOf(intent) ?: return
+        if (server == null) {
+            launchPath = path
+            if (!searching) findServer()
+            return
+        }
+        if (fullscreenView != null) {
+            fullscreenCallback?.onCustomViewHidden()
+            exitFullscreen()
+        }
+        // In place of what was on: Back returns to the launcher, not to the previous title.
+        webView.evaluateJavascript(
+            "if (location.pathname !== '$path') { history.replaceState(null, '', '$path'); dispatchEvent(new PopStateEvent('popstate')) }", null,
+        )
     }
 
     override fun onResume() {
@@ -114,7 +159,10 @@ class MobileActivity : ComponentActivity() {
         message.visibility = View.GONE
         // Only if the search takes a while (it usually takes well under a second).
         root.postDelayed({ if (server == null) message.visibility = View.VISIBLE }, 1500)
+        searching = true
         ServerFinder(this).find { found ->
+            searching = false
+            if (isDestroyed) return@find
             if (found == null) {
                 message.text = getString(R.string.not_found)
                 return@find
@@ -122,7 +170,8 @@ class MobileActivity : ComponentActivity() {
             server = found
             Cast.connect(found)
             message.visibility = View.GONE
-            webView.loadUrl(found)
+            webView.loadUrl(found.trimEnd('/') + (launchPath ?: "/"))
+            launchPath = null
             // If the page shows no opening (already shown in this run), it takes over once loaded.
             root.postDelayed({ hideSplash() }, 8000)
         }
@@ -132,7 +181,6 @@ class MobileActivity : ComponentActivity() {
     private fun setUpWebView() {
         WebView.setWebContentsDebuggingEnabled(applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
         webView = WebView(this).apply {
-            setBackgroundColor(BACKGROUND)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
@@ -146,6 +194,7 @@ class MobileActivity : ComponentActivity() {
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                     if (request.isForMainFrame) {
                         Log.w(TAG, "page failed: ${error.description}")
+                        server = null
                         message.text = getString(R.string.not_found)
                         message.visibility = View.VISIBLE
                     }
@@ -191,7 +240,8 @@ class MobileActivity : ComponentActivity() {
 
     /** Hides the splash once the WebView has drawn what the page shows now (the opening's first frame). */
     private fun hideSplash() {
-        if (splash.visibility == View.GONE) return
+        // Closed before the page took over: there is no page any more.
+        if (isDestroyed || splash.visibility == View.GONE) return
         webView.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
             override fun onComplete(requestId: Long) {
                 splash.visibility = View.GONE
@@ -433,6 +483,19 @@ class MobileActivity : ComponentActivity() {
     private companion object {
         const val PIP_ACTION = "dev.vicio.mobile.PIP_ACTION"
         const val TAG = "VicioMobile"
-        val BACKGROUND = Color.rgb(0x09, 0x09, 0x0B)
+
+        /**
+         * vicio://watch/movie/123-title (or series/anime, optionally /season-1/episode-2;
+         * without "watch", the title's page) → "/watch/movie/123-title". Anything else is
+         * ignored: the link only picks a page.
+         */
+        fun launchPathOf(intent: Intent?): String? {
+            val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data ?: return null
+            if (uri.scheme != "vicio") return null
+            val path = "/" + listOfNotNull(uri.host, uri.path?.trim('/')?.takeIf { it.isNotEmpty() }).joinToString("/")
+            return path.takeIf { LAUNCH_PATH.matches(it) }
+        }
+
+        private val LAUNCH_PATH = Regex("^/(watch/)?(movie|series|anime)/\\d+[a-z0-9-]*(/season-\\d+/episode-\\d+)?$")
     }
 }

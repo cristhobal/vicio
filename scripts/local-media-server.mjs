@@ -364,7 +364,7 @@ function sendJson(res, status, body) {
 }
 
 // Resolve an encoded relative path from a request URL and guard against path traversal.
-function resolveLibraryPath(baseDir, encodedRelPath) {
+export function resolveLibraryPath(baseDir, encodedRelPath) {
   if (!baseDir) return null
   const relPath = decodeURIComponent(encodedRelPath)
   const absolute = normalize(resolve(baseDir, relPath))
@@ -2401,15 +2401,21 @@ function findDefaultLibraryDir() {
   return null
 }
 
+/** The library's folder, there or not, or null if none is known. */
+export function libraryDir() {
+  const dir = findConfiguredLibraryDir() || findDefaultLibraryDir()
+  return dir ? normalize(dir) : null
+}
+
 /** Is the library's folder (its disk) there right now? */
 export function libraryAvailable() {
-  const dir = findConfiguredLibraryDir() || findDefaultLibraryDir()
+  const dir = libraryDir()
   return Boolean(dir && isDir(dir))
 }
 
-export function localMediaDevPlugin() {
-  const resolvedDir = findConfiguredLibraryDir() || findDefaultLibraryDir()
-  let baseDir = resolvedDir ? normalize(resolvedDir) : null
+/** `scan`: look for the languages of the whole library while nobody is watching. */
+export function localMediaDevPlugin({ scan = true } = {}) {
+  let baseDir = libraryDir()
   const platformVar = PLATFORM_DIR_VARS[/** @type {keyof typeof PLATFORM_DIR_VARS} */ (process.platform)]
   // Point at the per-platform variable so a checkout shared between Windows and Linux
   // can carry both paths instead of one machine overwriting the other's .env.
@@ -2432,7 +2438,7 @@ export function localMediaDevPlugin() {
       attachCastHub(server.httpServer)
       if (baseDir && existsSync(baseDir)) currentLibrary(baseDir).then((library) => learnLibrary(baseDir, library), () => {})
       // Languages of the whole library, found in the background (see scanLibraryLanguages).
-      setTimeout(() => {
+      if (scan) setTimeout(() => {
         if (baseDir && existsSync(baseDir)) scanLibraryLanguages(baseDir).catch(() => {})
       }, 5 * 60 * 1000)
       // Remote control for assistants on this PC (Hermes): scripts/remote-api.mjs.

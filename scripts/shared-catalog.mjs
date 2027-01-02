@@ -5,11 +5,10 @@
 //   GET /api/local-catalog?lang=es    the last one built (404: none yet)
 //   PUT /api/local-catalog?lang=es    { version, lang, library, savedAt, movies, series, anime }
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
-import { join } from "node:path"
-import { fileURLToPath } from "node:url"
+import { join, resolve } from "node:path"
 import { gzipSync } from "node:zlib"
 
-const storeDir = join(fileURLToPath(new URL("..", import.meta.url)), ".vicio-data")
+const storeDir = resolve(process.cwd(), ".vicio-data")
 const MAX_BYTES = 16 * 1024 * 1024
 
 /** The catalog in `text`, or null if it isn't one. */

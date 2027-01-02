@@ -5,7 +5,7 @@
 import { decodesAv1 } from "@/lib/device-video"
 import { loadMediaPrefs } from "@/lib/media-prefs"
 import { measureNetwork } from "@/lib/network"
-import { isTV } from "@/lib/tv"
+import { isPcApp, isTV } from "@/lib/tv"
 
 const VIDEO_API_PREFIX = "/api/local-video/"
 /** Long enough to read a synopsis; a file replaced meanwhile is looked at again after it. */
@@ -29,9 +29,9 @@ export function localVideoInfo<T>(relPath: string): Promise<T> {
 
 const MP4 = /\.(mp4|m4v|mov)$/i
 
-/** For the app's own player: an MP4 comes with its table in pieces (scripts/fast-mp4.mjs). */
+/** For the TV app's player: an MP4 comes with its table in pieces (scripts/fast-mp4.mjs). The PC's opens the file itself. */
 export function nativePlayerUrl(src: string): string {
-  return src.startsWith(VIDEO_API_PREFIX) && MP4.test(src) ? `${src}?fast=1` : src
+  return !isPcApp() && src.startsWith(VIDEO_API_PREFIX) && MP4.test(src) ? `${src}?fast=1` : src
 }
 
 const MATROSKA = /\.(mkv|webm)$/i
@@ -54,6 +54,13 @@ export function aimedAt(src: string | null | undefined) {
 /** Gets all that ready for `src`, if it's a video of the library. */
 export function readVideoAhead(src: string) {
   if (!src.startsWith(VIDEO_API_PREFIX) || src.includes("?")) return
+  if (isPcApp()) {
+    localVideoInfo(decodeURIComponent(src.slice(VIDEO_API_PREFIX.length))).catch(() => {})
+    void loadMediaPrefs()
+    // One byte: the drive awake.
+    fetch(src, { headers: { Range: "bytes=0-0" } }).then((response) => response.arrayBuffer()).catch(() => {})
+    return
+  }
   if (!isTV()) {
     // What the web player decides with (wantsStream), so it opens already decided.
     localVideoInfo(decodeURIComponent(src.slice(VIDEO_API_PREFIX.length))).catch(() => {})

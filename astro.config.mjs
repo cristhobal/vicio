@@ -71,7 +71,8 @@ function spaFallbackDevPlugin() {
 
 export default defineConfig({
   output: "static",
-  ...(tvBuild ? { outDir: "./dist-tv" } : {}),
+  // VICIO_OUT_DIR: the same build for the Windows app (scripts/pc-build.mjs), in its own folder.
+  ...(tvBuild ? { outDir: process.env.VICIO_OUT_DIR || "./dist-tv" } : {}),
   vite: {
     // true only in the TV build: picks the local catalog (see src/lib/use-catalog.ts).
     define: { __VICIO_LOCAL__: JSON.stringify(tvBuild) },
@@ -79,8 +80,8 @@ export default defineConfig({
     // localMediaDevPlugin and spaFallbackDevPlugin both use apply: "serve", so they
     // only attach to `astro dev` and are fully absent from `astro build` / prod.
     plugins: [tailwindcss(), localMediaDevPlugin(), assRendererProdStubPlugin(), spaFallbackDevPlugin()],
-    // The Android TV app's build copies dist/ into android/ — not source.
-    server: { watch: { ignored: ["**/android/**"] } },
+    // The apps' builds leave thousands of files in theirs — not source.
+    server: { watch: { ignored: ["**/android/**", "**/windows/**"] } },
     // Found only when a video first opens (the ASS subtitle worker), which made
     // Vite re-optimize and reload the whole page mid-playback. Pre-bundle it.
     optimizeDeps: { include: ["jassub/dist/worker/worker.js"] },

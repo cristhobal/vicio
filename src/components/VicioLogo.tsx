@@ -24,3 +24,12 @@ export function VicioWordmark({ className, restClassName }: { className?: string
     </svg>
   )
 }
+
+/** The V on its own, cropped to it. */
+export function VicioMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="150 246 504 407" className={className} aria-hidden>
+      <path fill="currentColor" d={LETTERS[0]} />
+    </svg>
+  )
+}

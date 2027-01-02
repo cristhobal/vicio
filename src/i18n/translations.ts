@@ -20,11 +20,11 @@ export const INTL_LOCALES: Record<Lang, string> = {
 type Dictionary = Record<string, string>
 
 const en: Dictionary = {
-  "player.restart": "Start from beginning", "player.seek": "Playback position",
+  "player.restart": "Start from beginning", "player.left": "{time} left", "player.endsAt": "Ends at {time}", "player.seek": "Playback position",
   "player.currentEpisode": "Current episode",
   "site.title": "VICIO WEB â€” Your personal streaming platform", "site.description": "Explore movies, series and anime from TMDB.",
   "nav.home": "Home", "nav.movies": "Movies", "nav.series": "Series", "nav.anime": "Anime",
-  "nav.library": "Library", "nav.main": "Main navigation",
+  "nav.library": "Library", "nav.main": "Main navigation", "nav.close": "Close menu",
   "common.search": "Search", "common.searchContent": "Search movies, series, anime...", "common.searchShort": "Search...",
   "common.play": "Play", "common.details": "View details", "common.comingSoon": "Coming soon", "common.availableSoon": "Available soon", "common.viewAll": "View all", "common.resume": "Resume",
   "common.noResults": "No results found", "common.noAvailable": "Not available", "common.all": "All",
@@ -133,11 +133,11 @@ const en: Dictionary = {
 }
 
 const es: Dictionary = {
-  "player.restart": "Desde el inicio", "player.seek": "Posición de reproducción",
+  "player.restart": "Desde el inicio", "player.left": "Quedan {time}", "player.endsAt": "Termina a las {time}", "player.seek": "Posición de reproducción",
   "player.currentEpisode": "Capítulo actual",
   "site.title": "VICIO WEB — Tu plataforma personal de streaming", "site.description": "Explora películas, series y anime desde TMDB.",
   "nav.home": "Inicio", "nav.movies": "Películas", "nav.series": "Series", "nav.anime": "Anime",
-  "nav.library": "Catálogo", "nav.main": "Navegación principal",
+  "nav.library": "Catálogo", "nav.main": "Navegación principal", "nav.close": "Cerrar menú",
   "common.search": "Buscar", "common.searchContent": "Buscar películas, series, anime...", "common.searchShort": "Buscar...",
   "common.play": "Reproducir", "common.details": "Ver detalles", "common.comingSoon": "Próximamente", "common.availableSoon": "Disponible próximamente", "common.viewAll": "Ver todo", "common.resume": "Reanudar",
   "common.noResults": "No se encontraron resultados", "common.noAvailable": "No disponible", "common.all": "Todas",
@@ -246,11 +246,11 @@ const es: Dictionary = {
 }
 
 const fr: Dictionary = {
-  "player.restart": "Reprendre depuis le début", "player.seek": "Position de lecture",
+  "player.restart": "Reprendre depuis le début", "player.left": "Encore {time}", "player.endsAt": "Se termine à {time}", "player.seek": "Position de lecture",
   "player.currentEpisode": "Épisode actuel",
   "site.title": "VICIO WEB â€” Votre plateforme de streaming personnelle", "site.description": "Explorez films, series et anime depuis TMDB.",
   "nav.home": "Accueil", "nav.movies": "Films", "nav.series": "SÃ©ries", "nav.anime": "Anime",
-  "nav.library": "BibliothÃ¨que", "nav.main": "Navigation principale",
+  "nav.library": "BibliothÃ¨que", "nav.main": "Navigation principale", "nav.close": "Fermer le menu",
   "common.search": "Rechercher", "common.searchContent": "Rechercher des films, sÃ©ries, anime...", "common.searchShort": "Rechercher...",
   "common.play": "Lire", "common.details": "Voir les dÃ©tails", "common.comingSoon": "BientÃ´t", "common.availableSoon": "Disponible prochainement", "common.viewAll": "Tout voir", "common.resume": "Reprendre",
   "common.noResults": "Aucun rÃ©sultat", "common.noAvailable": "Indisponible", "common.all": "Toutes",
@@ -301,11 +301,11 @@ const fr: Dictionary = {
 }
 
 const hi: Dictionary = {
-  "player.restart": "शुरू से चलाएँ", "player.seek": "प्लेबैक स्थिति",
+  "player.restart": "शुरू से चलाएँ", "player.left": "{time} बाकी", "player.endsAt": "{time} पर समाप्त", "player.seek": "प्लेबैक स्थिति",
   "player.currentEpisode": "वर्तमान एपिसोड",
   "site.title": "VICIO WEB â€” à¤†à¤ªà¤•à¤¾ à¤¨à¤¿à¤œà¥€ à¤¸à¥à¤Ÿà¥à¤°à¥€à¤®à¤¿à¤‚à¤— à¤ªà¥à¤²à¥‡à¤Ÿà¤«à¤¼à¥‰à¤°à¥à¤®", "site.description": "TMDB à¤¯à¤¾ à¤…à¤ªà¤¨à¥€ à¤¸à¥à¤¥à¤¾à¤¨à¥€à¤¯ à¤®à¥€à¤¡à¤¿à¤¯à¤¾ à¤²à¤¾à¤‡à¤¬à¥à¤°à¥‡à¤°à¥€ à¤¸à¥‡ à¤«à¤¼à¤¿à¤²à¥à¤®à¥‡à¤‚, à¤¸à¥€à¤°à¥€à¤œà¤¼ à¤”à¤° à¤à¤¨à¤¿à¤®à¥‡ à¤–à¥‹à¤œà¥‡à¤‚à¥¤",
   "nav.home": "à¤¹à¥‹à¤®", "nav.movies": "à¤«à¤¼à¤¿à¤²à¥à¤®à¥‡à¤‚", "nav.series": "à¤¸à¥€à¤°à¥€à¤œà¤¼", "nav.anime": "à¤à¤¨à¤¿à¤®à¥‡",
-  "nav.library": "à¤²à¤¾à¤‡à¤¬à¥à¤°à¥‡à¤°à¥€", "nav.main": "à¤®à¥à¤–à¥à¤¯ à¤¨à¥‡à¤µà¤¿à¤—à¥‡à¤¶à¤¨",
+  "nav.library": "à¤²à¤¾à¤‡à¤¬à¥à¤°à¥‡à¤°à¥€", "nav.main": "à¤®à¥à¤–à¥à¤¯ à¤¨à¥‡à¤µà¤¿à¤—à¥‡à¤¶à¤¨", "nav.close": "मेनू बंद करें",
   "common.search": "à¤–à¥‹à¤œà¥‡à¤‚", "common.searchContent": "à¤«à¤¼à¤¿à¤²à¥à¤®à¥‡à¤‚, à¤¸à¥€à¤°à¥€à¤œà¤¼, à¤à¤¨à¤¿à¤®à¥‡ à¤–à¥‹à¤œà¥‡à¤‚...", "common.searchShort": "à¤–à¥‹à¤œà¥‡à¤‚...",
   "common.play": "à¤šà¤²à¤¾à¤à¤", "common.details": "à¤µà¤¿à¤µà¤°à¤£ à¤¦à¥‡à¤–à¥‡à¤‚", "common.comingSoon": "à¤œà¤²à¥à¤¦ à¤† à¤°à¤¹à¤¾ à¤¹à¥ˆ", "common.availableSoon": "à¤œà¤²à¥à¤¦ à¤‰à¤ªà¤²à¤¬à¥à¤§", "common.viewAll": "à¤¸à¤­à¥€ à¤¦à¥‡à¤–à¥‡à¤‚", "common.resume": "जारी रखें",
   "common.noResults": "à¤•à¥‹à¤ˆ à¤ªà¤°à¤¿à¤£à¤¾à¤® à¤¨à¤¹à¥€à¤‚ à¤®à¤¿à¤²à¤¾", "common.noAvailable": "à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¨à¤¹à¥€à¤‚", "common.all": "à¤¸à¤­à¥€",
@@ -354,11 +354,11 @@ const hi: Dictionary = {
 }
 
 const zh: Dictionary = {
-  "player.restart": "从头播放", "player.seek": "播放位置",
+  "player.restart": "从头播放", "player.left": "剩余 {time}", "player.endsAt": "{time} 结束", "player.seek": "播放位置",
   "player.currentEpisode": "当前剧集",
   "site.title": "VICIO WEB â€” ä½ çš„ä¸ªäººæµåª’ä½“å¹³å°", "site.description": "æµè§ˆæ¥è‡ª TMDB æˆ–æœ¬åœ°åª’ä½“åº“çš„ç”µå½±ã€å‰§é›†å’ŒåŠ¨ç”»ã€‚",
   "nav.home": "é¦–é¡µ", "nav.movies": "ç”µå½±", "nav.series": "å‰§é›†", "nav.anime": "åŠ¨ç”»",
-  "nav.library": "åª’ä½“åº“", "nav.main": "ä¸»å¯¼èˆª",
+  "nav.library": "åª’ä½“åº“", "nav.main": "ä¸»å¯¼èˆª", "nav.close": "关闭菜单",
   "common.search": "æœç´¢", "common.searchContent": "æœç´¢ç”µå½±ã€å‰§é›†ã€åŠ¨ç”»...", "common.searchShort": "æœç´¢...",
   "common.play": "æ’­æ”¾", "common.details": "æŸ¥çœ‹è¯¦æƒ…", "common.comingSoon": "å³å°†æŽ¨å‡º", "common.availableSoon": "å³å°†å¯ç”¨", "common.viewAll": "æŸ¥çœ‹å…¨éƒ¨", "common.resume": "继续观看",
   "common.noResults": "æœªæ‰¾åˆ°ç»“æžœ", "common.noAvailable": "ä¸å¯ç”¨", "common.all": "å…¨éƒ¨",
