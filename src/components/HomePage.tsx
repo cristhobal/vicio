@@ -1095,7 +1095,6 @@ export default function HomePage() {
         <Header
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onOpenSearch={openSearchScreen}
           onNavigate={handleNavigate}
           currentPage={currentPage}
           hasSeries={series.length > 0}

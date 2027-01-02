@@ -5,7 +5,9 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -58,21 +60,17 @@ class MobileActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Cast.init(this)
-        root = FrameLayout(this).apply { setBackgroundColor(BACKGROUND) }
+        root = FrameLayout(this)
         setContentView(root)
         setUpWebView()
         message = TextView(this).apply {
-            setTextColor(Color.WHITE)
             textSize = 16f
             gravity = Gravity.CENTER
             setPadding(64, 0, 64, 0)
             setOnClickListener { findServer() }
         }
-        splash = FrameLayout(this).apply { setBackgroundColor(BACKGROUND) }
-        splashV = android.widget.ImageView(this).apply {
-            setImageResource(R.drawable.vicio_isotype)
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-        }
+        splash = FrameLayout(this)
+        splashV = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER }
         splash.addView(splashV, FrameLayout.LayoutParams(0, 0, Gravity.CENTER))
         root.addView(splash, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         // The opening's V is 40.8u wide, u = min(1vh, 0.95vw) of the page's area.
@@ -88,6 +86,7 @@ class MobileActivity : ComponentActivity() {
         }
         message.setBackgroundColor(Color.TRANSPARENT)
         root.addView(message, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply { bottomMargin = 160 })
+        paint()
         Cast.listener = castListener
         onBackPressedDispatcher.addCallback(this) {
             when {
@@ -104,6 +103,27 @@ class MobileActivity : ComponentActivity() {
         }
         if (savedInstanceState == null) launchPath = launchPathOf(intent)
         findServer()
+    }
+
+    /** The system went light or dark. The activity isn't made again for it: a film may be on. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        theme.applyStyle(R.style.Theme_Vicio, true)
+        super.onConfigurationChanged(newConfig)
+        paint()
+    }
+
+    /** What is around the page, in the system's theme (values, values-night). */
+    private fun paint() {
+        val background = getColor(R.color.vicio_background)
+        for (view in listOf(root, webView, splash)) view.setBackgroundColor(background)
+        window.setBackgroundDrawable(ColorDrawable(background))
+        message.setTextColor(getColor(R.color.vicio_ink))
+        splashV.setImageResource(R.drawable.vicio_isotype)
+        val light = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
     }
 
     /** Brought back by the launcher on another title: the running page goes there. */
@@ -161,7 +181,6 @@ class MobileActivity : ComponentActivity() {
     private fun setUpWebView() {
         WebView.setWebContentsDebuggingEnabled(applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
         webView = WebView(this).apply {
-            setBackgroundColor(BACKGROUND)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
@@ -464,7 +483,6 @@ class MobileActivity : ComponentActivity() {
     private companion object {
         const val PIP_ACTION = "dev.vicio.mobile.PIP_ACTION"
         const val TAG = "VicioMobile"
-        val BACKGROUND = Color.rgb(0x09, 0x09, 0x0B)
 
         /**
          * vicio://watch/movie/123-title (or series/anime, optionally /season-1/episode-2;

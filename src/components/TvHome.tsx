@@ -8,13 +8,14 @@
 //   rows scrolls it away like everything else, it doesn't stay pinned on top.
 // - rows of posters below; the row under the remote scrolls to the top.
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { Clapperboard, Film, Home, Info, Library, Play, Search, Star, Tv } from "lucide-react"
+import { Info, Play, Search, Star, type LucideIcon } from "lucide-react"
 import TvHalo from "@/components/TvHalo"
 import TvPoster from "@/components/TvPoster"
 import { VicioWordmark } from "@/components/VicioLogo"
 import type { Movie } from "@/lib/data"
 import { backdropUrl, isPlayableMovie, tmdbMediaType, TV_BACKDROP } from "@/lib/data"
 import { useI18n } from "@/i18n/I18nProvider"
+import { navItems } from "@/lib/nav-items"
 import { focusElement, signalVicioReady, whenResting } from "@/lib/tv"
 import { translateGenres } from "@/i18n/translations"
 import { useGrowing, useReached } from "@/lib/use-growing"
@@ -25,12 +26,6 @@ export interface TvRow {
   title: string
   items: Movie[]
   progress?: (movie: Movie) => number | undefined
-}
-
-interface TvNavItem {
-  id: string
-  label: string
-  icon: typeof Home
 }
 
 interface TvHomeProps {
@@ -57,14 +52,7 @@ export const TvRail = memo(function TvRail({
   onOpenSearch,
 }: Pick<TvHomeProps, "currentPage" | "hasSeries" | "hasAnime" | "onNavigate" | "onOpenSearch">) {
   const { t } = useI18n()
-  const items: TvNavItem[] = [
-    { id: "home", label: t("nav.home"), icon: Home },
-    { id: "movies", label: t("nav.movies"), icon: Film },
-    ...(hasSeries ? [{ id: "series", label: t("nav.series"), icon: Tv }] : []),
-    ...(hasAnime ? [{ id: "anime", label: t("nav.anime"), icon: Clapperboard }] : []),
-    { id: "library", label: t("nav.library"), icon: Library },
-  ]
-  const entry = (id: string, label: string, Icon: typeof Home, onClick: () => void, active = false) => (
+  const entry = (id: string, label: string, Icon: LucideIcon, onClick: () => void, active = false) => (
     <button
       key={id}
       onClick={onClick}
@@ -91,7 +79,7 @@ export const TvRail = memo(function TvRail({
             <div className="tv-rail-items">
               {entry("search", t("common.search"), Search, onOpenSearch)}
               <div className="tv-rail-divider" />
-              {items.map((item) => entry(item.id, item.label, item.icon, () => onNavigate(item.id), currentPage === item.id))}
+              {navItems(t, { hasSeries, hasAnime }).map((item) => entry(item.id, item.label, item.icon, () => onNavigate(item.id), currentPage === item.id))}
             </div>
           </div>
         </div>

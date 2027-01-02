@@ -86,7 +86,7 @@ export default function PlayerPage({
           removing the fullscreen element drops the browser out of fullscreen. This
           one stays mounted, so moving to the next episode stays in fullscreen.
           On a phone it stays at the top while what is under it is read. */}
-      <div data-fullscreen-host className="relative top-0 z-10 pointer-coarse:max-sm:z-20 pointer-coarse:max-sm:not-has-[[data-cast-collapsed]]:sticky h-[clamp(220px,56.25vw,80svh)] w-full bg-black has-[[data-pseudo-fullscreen]]:z-[200] has-[[data-cast-collapsed]]:h-14 has-[[data-cast-collapsed]]:bg-transparent">
+      <div data-fullscreen-host className="always-dark relative top-0 z-10 pointer-coarse:max-sm:z-20 pointer-coarse:max-sm:not-has-[[data-cast-collapsed]]:sticky h-[clamp(220px,56.25vw,80svh)] w-full bg-black has-[[data-pseudo-fullscreen]]:z-[200] has-[[data-cast-collapsed]]:h-14 has-[[data-cast-collapsed]]:bg-transparent">
         <div className="absolute inset-0">
           {trailerUrl && isLocalVideo ? (
             <LocalVideoPlayer

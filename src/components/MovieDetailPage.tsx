@@ -7,12 +7,12 @@ import { aimedAt } from "@/lib/video-ahead"
 
 const noSubscribe = () => () => {}
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card } from "@/components/ui/card"
 import EpisodeCard from "@/components/EpisodeCard"
 import { CastRow, CreditCards, RelatedRow, ScreenshotsRow, TitleBadges } from "@/components/TitleSections"
 import ImageFlipViewer from "@/components/ImageFlipViewer"
+import { VicioMark } from "@/components/VicioLogo"
 
 import {
   posterUrl,
@@ -29,7 +29,7 @@ import { fetchCreativeCredits, recallCreativeCredits, fetchTvEpisodeGroupSeasons
 import type { TMDbEpisodeGroupSeason } from "@/lib/tmdb"
 import { preloadActors } from "@/lib/tv-preload"
 import { useI18n } from "@/i18n/I18nProvider"
-import { displayLanguage, translateGenre } from "@/i18n/translations"
+import { translateGenre } from "@/i18n/translations"
 import { useWatchState } from "@/lib/use-watch-state"
 import {
   ChevronLeft,
@@ -391,58 +391,53 @@ export default function MovieDetailPage({
 
       {/* Hero backdrop section */}
       <section className="full-bleed relative overflow-hidden">
-        {bgSrc ? (
-          <img
-            src={bgSrc}
-            alt=""
-            className={`absolute inset-0 h-full w-full object-cover object-top will-change-transform ${
-              imgLoaded ? "opacity-40 animate-ken-burns" : "opacity-0"
-            }`}
-            style={{ minHeight: "320px", transition: imgLoaded ? undefined : "opacity 1s ease" }}
-            onLoad={() => setImgLoaded(true)}
-          />
-        ) : posterSrc ? (
-          <img
-            src={posterSrc}
-            alt=""
-            className={`absolute inset-0 h-full w-full object-cover object-top will-change-transform ${
-              imgLoaded ? "opacity-30 animate-ken-burns" : "opacity-0"
-            }`}
-            style={{ minHeight: "320px", transition: imgLoaded ? undefined : "opacity 1s ease" }}
-            onLoad={() => setImgLoaded(true)}
-          />
-        ) : (
-          <div
-            className={`absolute inset-0 bg-gradient-to-b ${getGenreGradient(movie.genre)} opacity-60`}
-          />
-        )}
-        {/* Bottom-to-top gradient (content readability) */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
-        {/* Top gradient — always dark so the back button is always readable */}
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/70 to-transparent pointer-events-none" />
-        <div className="absolute top-0 left-0 h-full w-full bg-gradient-to-r from-black/80 via-black/30 to-transparent sm:w-3/4 lg:w-1/2" />
+        {/* The artwork: on a phone a picture on top, sharp, that the cover and the title
+            overlap; wider, behind everything. */}
+        <div className="absolute inset-x-0 top-0 h-[64vw] overflow-hidden sm:inset-0 sm:h-auto">
+          {bgSrc || posterSrc ? (
+            <img
+              src={(bgSrc || posterSrc)!}
+              alt=""
+              className={`h-full w-full object-cover object-top will-change-transform ${
+                imgLoaded ? `animate-ken-burns ${bgSrc ? "sm:opacity-40" : "opacity-60 sm:opacity-30"}` : "opacity-0"
+              }`}
+              style={{ transition: imgLoaded ? undefined : "opacity 1s ease" }}
+              onLoad={() => setImgLoaded(true)}
+            />
+          ) : (
+            <div className={`h-full w-full bg-gradient-to-b ${getGenreGradient(movie.genre)} opacity-60`} />
+          )}
+          {/* Into the page's background, for the text over it */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 via-45% to-transparent sm:via-black/60 sm:via-50%" />
+          {/* Top gradient — always dark so the back button is always readable */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/70 to-transparent" />
+          <div className="absolute inset-y-0 left-0 hidden w-3/4 bg-gradient-to-r from-black/80 via-black/30 to-transparent sm:block lg:w-1/2" />
+        </div>
 
         {/* Content */}
-        <div className="content-container relative z-10 flex h-full items-end pt-20 sm:pt-24">
-          <div className="flex w-full gap-4 pb-8 sm:gap-6 sm:pb-10 lg:pb-14">
-            {/* Poster — hidden on mobile, visible sm+ */}
-            {posterSrc && (
-              <div className="hidden w-36 shrink-0 animate-fade-up stagger-1 sm:block sm:w-44 md:w-52 lg:w-56">
+        <div className="content-container relative z-10 pt-[calc(64vw-6rem)] sm:pt-24">
+          <div className="grid w-full grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-5 pb-6 sm:grid-rows-[1fr_auto] sm:gap-x-6 sm:gap-y-4 sm:pb-10 lg:pb-14">
+            <div className="w-[7.5rem] self-end animate-fade-up stagger-1 sm:row-span-2 sm:w-44 md:w-52 lg:w-56">
+              {posterSrc ? (
                 <ImageFlipViewer
                   src={posterSrc}
                   alt={movie.title}
-                  wrapperClassName="aspect-[2/3] w-full overflow-hidden rounded-xl shadow-2xl"
+                  wrapperClassName="aspect-[2/3] w-full overflow-hidden rounded-xl bg-neutral-900 shadow-2xl"
                   imgClassName="h-full w-full object-cover"
                   expandLabel={t("details.expandCover", { title: movie.title })}
                   closeLabel={t("details.closeCover")}
                 />
-              </div>
-            )}
+              ) : (
+                // No cover anywhere: the logo in its place, not a gap.
+                <div className={`flex aspect-[2/3] w-full items-center justify-center rounded-xl bg-neutral-900 bg-gradient-to-b shadow-2xl ${getGenreGradient(movie.genre)}`}>
+                  <VicioMark className="h-1/4 w-auto text-white/30" />
+                </div>
+              )}
+            </div>
 
-            {/* Info */}
-            <div className="flex min-w-0 flex-1 flex-col justify-end gap-3 sm:gap-4">
+            <div className="flex min-w-0 flex-col gap-2 self-end sm:gap-4">
               <div className="animate-fade-up stagger-2">
-                <h1 className="max-w-full text-2xl font-bold tracking-tight text-white drop-shadow-lg sm:max-w-3xl sm:text-3xl md:text-4xl lg:text-5xl">
+                <h1 className="max-w-full text-[1.65rem] leading-[1.1] font-bold tracking-tight text-balance text-white drop-shadow-lg sm:max-w-3xl sm:text-3xl md:text-4xl lg:text-5xl">
                   {movie.title}
                 </h1>
                 {originalTitle && (
@@ -452,56 +447,40 @@ export default function MovieDetailPage({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-400 animate-fade-up stagger-3 sm:gap-3 sm:text-sm">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-400 animate-fade-up stagger-3 sm:gap-3 sm:text-sm">
                 <span className="text-white/80">{movie.year}</span>
                 <span className="h-3.5 w-px bg-neutral-700 sm:h-4" />
                 <span>{visibleDuration ?? t("common.noAvailable")}</span>
                 {movie.quality && (
                   <>
                     <span className="h-3.5 w-px bg-neutral-700 sm:h-4" />
-                    <span className="text-neutral-500">{movie.quality}</span>
+                    <span>{movie.quality}</span>
                   </>
                 )}
-                <span className="h-3.5 w-px bg-neutral-700 sm:h-4" />
-                <span className="min-w-0 max-w-full break-words text-neutral-500">{translateGenre(movie.genre, lang)}</span>
+                <span className="hidden h-4 w-px bg-neutral-700 sm:block" />
+                {/* On a phone, on a line of its own. */}
+                <span className="w-full min-w-0 break-words text-neutral-500 sm:w-auto">{translateGenre(movie.genre, lang)}</span>
               </div>
+            </div>
 
-              <div className="flex flex-wrap gap-1.5 animate-fade-up stagger-4 sm:gap-2">
-                {movie.quality && (
-                  <Badge className="border-0 bg-white/10 text-[10px] text-white backdrop-blur-sm sm:text-xs">
-                    {movie.quality}
-                  </Badge>
-                )}
-                {movie.language.slice(0, 3).map((l) => (
-                  <Badge
-                    key={l}
-                    variant="outline"
-                    className="border-white/10 text-[10px] text-neutral-300 sm:text-xs"
-                  >
-                    {displayLanguage(l, lang)}
-                  </Badge>
-                ))}
-              </div>
-
-              <p className="line-clamp-3 max-w-full text-xs leading-relaxed text-neutral-400 animate-fade-up stagger-5 sm:max-w-2xl sm:text-sm md:text-base lg:line-clamp-none">
+            <div className="col-span-2 flex min-w-0 flex-col gap-4 sm:col-span-1">
+              <p className="max-w-full text-sm leading-relaxed text-neutral-300 animate-fade-up stagger-5 sm:line-clamp-3 sm:max-w-2xl sm:text-neutral-400 md:text-base lg:line-clamp-none">
                 {movie.longDescription}
               </p>
               <div className="min-h-[4.75rem] w-full animate-fade-up stagger-5 sm:min-h-[5.5rem]">
                 <CreditCards cards={creativeCards} />
               </div>
-              <div className="flex flex-wrap gap-2 animate-fade-up stagger-6 sm:gap-3">
-                {canPlay && (
-                  <Button
-                    size="default"
-                    className="h-9 gap-2 border-0 bg-white px-4 text-sm text-black transition-all duration-300 hover:scale-105 hover:bg-neutral-200 active:scale-95 sm:h-11 sm:px-6 sm:text-base"
-                    onClick={() => onPlay(detailMovie)}
-                  >
-                    <Play className="size-4 fill-black sm:size-5" />
-                    {watchState.inProgress ? t("common.resume") : t("common.play")}
-                  </Button>
-                )}
-              </div>
-
+              {canPlay && (
+                // On a phone, right under the cover.
+                <Button
+                  size="default"
+                  className="order-first h-12 w-full gap-2 border-0 bg-white text-base text-black transition-all duration-300 animate-fade-up stagger-4 hover:bg-neutral-200 active:scale-[0.98] sm:order-none sm:h-11 sm:w-fit sm:px-6 sm:hover:scale-105 sm:active:scale-95"
+                  onClick={() => onPlay(detailMovie)}
+                >
+                  <Play className="size-5 fill-black" />
+                  {watchState.inProgress ? t("common.resume") : t("common.play")}
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -509,7 +488,7 @@ export default function MovieDetailPage({
 
       {/* Tags section */}
       <section className="content-container pb-5 animate-fade-up stagger-7 sm:pb-6">
-        <TitleBadges movie={movie} duration={visibleDuration} />
+        <TitleBadges movie={movie} />
       </section>
 
       {/* Episodes */}

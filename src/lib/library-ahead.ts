@@ -40,10 +40,7 @@ const wide = () => window.innerWidth >= 640
 const some = (urls: (string | null | false | undefined)[]) => [...new Set(urls.filter((url): url is string => Boolean(url)))]
 
 /** What a title's page opens on. */
-const cover = (movie: Movie, withPoster: boolean) => [
-  backdropUrl(movie.backdropPath, "w1280") ?? posterUrl(movie.posterPath, "w500"),
-  withPoster && posterUrl(movie.posterPath, "w500"),
-]
+const cover = (movie: Movie) => [backdropUrl(movie.backdropPath, "w1280"), posterUrl(movie.posterPath, "w500")]
 /** Some 15 KB: what the page shows while its backdrop comes, on phone data. */
 const glimpse = (movie: Movie) => backdropUrl(movie.backdropPath, "w300")
 const faces = (cast: TMDbCast[]) => cast.filter((actor) => actor.profile_path).slice(0, FACES).map((actor) => `${IMG_URL}/w185${actor.profile_path}`)
@@ -203,7 +200,7 @@ export function libraryAhead({ inSight, soon = [], all, lang }: { inSight: Movie
   const mine = ++turn
   const budget = artworkBudget()
   const { first, rest } = orderTitles(inSight, all)
-  const covers = budget === "texts" ? [] : some(first.flatMap((movie) => cover(movie, wide())))
+  const covers = budget === "texts" ? [] : some(first.flatMap((movie) => cover(movie)))
   const opening = Promise.all([loadTexts(first, lang), load(covers)]).then(() => {})
   void opening.then(async () => {
     const facesOf = (movies: Movie[]) => some(movies.flatMap((movie) => faces(recall(movie, lang)?.cast ?? [])))
@@ -211,7 +208,7 @@ export function libraryAhead({ inSight, soon = [], all, lang }: { inSight: Movie
     if (budget === "some") void load(some(rest.map(glimpse)))
     await loadTexts(rest, lang)
     if (mine !== turn) return
-    if (budget === "all") for (const movie of rest) void load(some([...cover(movie, wide()), ...facesOf([movie])]))
+    if (budget === "all") for (const movie of rest) void load(some([...cover(movie), ...facesOf([movie])]))
     if (budget === "all") void load(some([...first, ...rest].flatMap(stills)))
     // The ones no list had, one by one.
     for (const movie of [...first, ...rest]) {
@@ -230,7 +227,7 @@ export function aimAtTitle(movie: Movie, lang: Lang) {
   if (movie.tmdbId <= 0) return
   const type = tmdbMediaType(movie)
   const images = artworkBudget() !== "texts"
-  if (images && !movie.seriesTitle) void load(some([glimpse(movie), ...cover(movie, wide())]), { now: true })
+  if (images && !movie.seriesTitle) void load(some([glimpse(movie), ...cover(movie)]), { now: true })
   void fetchImages(movie.tmdbId, type)
   void fetchCreativeCredits(movie.tmdbId, type, lang).then(async ({ cast, detail }) => {
     if (images) void load(some(faces(cast)), { now: true })

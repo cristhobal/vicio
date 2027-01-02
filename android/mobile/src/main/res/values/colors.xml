@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The app's background: zinc-950, the dark theme's background (shadcn preset bcivW9ia). -->
-    <color name="vicio_background">#FF09090B</color>
+    <!-- The app's background and what is drawn on it: the web's light theme here, its dark one
+         in values-night (shadcn preset bcivW9ia). -->
+    <color name="vicio_background">#FFFFFFFF</color>
+    <color name="vicio_ink">#FF09090B</color>
 </resources>

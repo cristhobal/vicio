@@ -3,7 +3,7 @@
 // The pieces a title's page is made of, below its name. The player's page shows the same
 // ones under the film on a phone (PlayerDetails).
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
-import { ChevronLeft, ChevronRight, Clock, Languages, Star, Subtitles, Tag } from "lucide-react"
+import { ChevronLeft, ChevronRight, Languages, Star, Subtitles } from "lucide-react"
 
 import CastCard from "@/components/CastCard"
 import MovieCard from "@/components/MovieCard"
@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useScrollState } from "@/hooks/useScrollState"
 import { useI18n } from "@/i18n/I18nProvider"
-import { displayLanguage, translateGenre } from "@/i18n/translations"
+import { displayLanguage } from "@/i18n/translations"
 import { tmdbMediaType, type Movie } from "@/lib/data"
 import { reveal } from "@/lib/reveal"
 import type { CreditCard } from "@/lib/title-facts"
@@ -79,21 +79,12 @@ export function CreditCards({ cards }: { cards: CreditCard[] }) {
   )
 }
 
-/**
- * Its rating and the languages it comes in, and — given `duration`, which may be unknown —
- * how long it is and what it's about, where the page doesn't say so already.
- */
-export function TitleBadges({ movie, duration }: { movie: Movie; duration?: string | null }) {
+/** Its rating and the languages it comes in. */
+export function TitleBadges({ movie }: { movie: Movie }) {
   const { lang, t } = useI18n()
   const named = (languages: string[]) => languages.map((language) => displayLanguage(language, lang)).join(", ")
   const badges = [
     { Icon: Star, text: movie.rating > 0 ? movie.rating : null },
-    ...(duration !== undefined
-      ? [
-          { Icon: Clock, text: duration ?? t("common.noAvailable") },
-          { Icon: Tag, text: translateGenre(movie.genre, lang), wide: true },
-        ]
-      : []),
     { Icon: Languages, text: named(movie.language), wide: true },
     { Icon: Subtitles, text: named(movie.subtitles) || t("common.noAvailable"), wide: true },
   ]

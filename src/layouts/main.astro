@@ -19,7 +19,8 @@ import { TooltipProvider } from "@/components/ui/tooltip"
     <title>VICIO WEB — Tu plataforma personal de streaming</title>
     <meta name="title" content="VICIO WEB — Tu plataforma personal de streaming" />
     <meta name="description" content="VICIO WEB es tu plataforma para explorar películas, series y anime." />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
     <meta name="robots" content="index, follow" />
     <meta name="language" content="en" />
 
@@ -109,10 +110,10 @@ import { TooltipProvider } from "@/components/ui/tooltip"
     )}
     <script is:inline>
       (function() {
-        // The apps (TV: VicioTV, phone: VicioMobile) are called Vicio; the website, VICIO WEB.
+        // The apps (TV: VicioTV, phone: VicioMobile, PC: window.VicioPC) are called Vicio; the website, VICIO WEB.
         // `?tv` previews the TV layout in a desktop browser.
         var tv = /VicioTV/.test(navigator.userAgent) || /[?&]tv(=|&|$)/.test(location.search);
-        if (tv || /VicioMobile/.test(navigator.userAgent)) document.title = "Vicio";
+        if (tv || window.VicioPC || /VicioMobile/.test(navigator.userAgent)) document.title = "Vicio";
         if (!tv) return;
         // Vicio's TV app (Android TV WebView): 10-foot layout, see src/lib/tv.ts.
         // The page is laid out 1280 CSS px wide (desktop layout, everything
@@ -122,34 +123,33 @@ import { TooltipProvider } from "@/components/ui/tooltip"
         if (viewport) viewport.setAttribute("content", "width=1280, viewport-fit=cover");
       })();
     </script>
+    <script is:inline>
+      (function() {
+        // Light or dark: whichever the system is in, and it changes along with it. The TV is
+        // always dark: Android TV has no such setting, and its boxes report light.
+        var root = document.documentElement;
+        var light = window.matchMedia("(prefers-color-scheme: light)");
+        function follow() {
+          var isLight = light.matches && !root.hasAttribute("data-tv");
+          root.classList.toggle("light", isLight);
+          root.classList.toggle("dark", !isLight);
+        }
+        follow();
+        light.addEventListener("change", function() {
+          root.classList.add("theme-transitioning");
+          follow();
+          setTimeout(function() { root.classList.remove("theme-transitioning"); }, 400);
+        });
+        // What the button there used to be had saved.
+        try { localStorage.removeItem("vicio-theme"); } catch (_) {}
+      })();
+    </script>
     <!-- VICIO's opening: paints with the first frame. -->
     <script is:inline src="/vicio-intro.js"></script>
     <script>
       // The library on the PC's disk, for the browsers linked to it.
       import { startPcLink } from "@/lib/pc-link"
       startPcLink()
-    </script>
-    <script is:inline>
-      (function() {
-        try {
-          var saved = localStorage.getItem("vicio-theme");
-          // TV: dark unless chosen otherwise (the box may report light).
-          if (!saved && document.documentElement.hasAttribute("data-tv")) saved = "dark";
-          var isLight = saved
-            ? saved === "light"
-            : window.matchMedia("(prefers-color-scheme: light)").matches;
-          document.documentElement.classList.toggle("light", isLight);
-        } catch (_) {}
-      })();
-      (function() {
-        try {
-          window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", function(e) {
-            if (!localStorage.getItem("vicio-theme")) {
-              document.documentElement.classList.toggle("light", e.matches);
-            }
-          });
-        } catch (_) {}
-      })();
     </script>
   </head>
   <body class="h-dvh overflow-hidden bg-background text-foreground antialiased">

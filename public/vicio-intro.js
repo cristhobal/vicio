@@ -1,7 +1,8 @@
 /*
  * VICIO — the opening of the website and the apps (TV and phone, see layouts/main.astro).
  *
- * White on the app's background (zinc-950, the shadcn theme's --background). It paints with the page's
+ * White on the app's background (zinc-950, the shadcn theme's --background), or black on
+ * white with the light theme. It paints with the page's
  * first frame, over the app while it starts underneath; its first frame is the
  * native splash (MainActivity: the "V" isotype, centred, 40.8% of the screen's
  * height), so the hand-over can't be seen.
@@ -126,6 +127,8 @@
   // is busy with underneath doesn't hold it back.
   var css =
     "#vicio-intro{--u:min(1vh,.95vw);position:fixed;inset:0;z-index:2147483000;background:#09090b;overflow:hidden;pointer-events:none;will-change:opacity;color:#fafafa}" +
+    // The other way round where the system is light (layouts/main.astro).
+    ".light #vicio-intro{background:#fff;color:#09090b}.light #vicio-intro .vi-grey{color:#d4d4d8}" +
     // Not quite opaque: the browser leaves for later whatever is covered, and "later" was
     // in the middle of the name's flight.
     "#vicio-intro.full{opacity:.999}" +
